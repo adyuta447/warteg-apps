@@ -2,12 +2,12 @@ package com.warteg.model;
 
 import com.warteg.exception.AppException;
 /** Bagian: Jan Agra Adyuta Harnowo */
-public class Item {
 
+public class Item {
     private int id;
     private final String name;
-    private final String unit;
     private int stock;
+    private final String unit;
     private final int minStock;
 
     public Item(int id, String name, String unit, int stock, int minStock) {
@@ -24,8 +24,8 @@ public class Item {
 
     public void reduceStock(int quantity) {
         if (quantity > stock) {
-            throw new AppException("Stok tidak mencukupi");
-        }
+            throw new AppException("Stock Tidak cukup bro...");
+        } 
         stock -= quantity;
     }
 

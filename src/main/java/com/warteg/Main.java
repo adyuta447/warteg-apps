@@ -33,6 +33,7 @@ public class Main {
     }
 
     private static void start() {
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> showUnexpectedError(error));
         FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#C2410C"));
         FlatLightLaf.setup();
         UIManager.put("Component.arc", 12);
@@ -61,6 +62,12 @@ public class Main {
 
         MainMenu mainMenu = new MainMenu(transactionService, debtService, stockService, reportService);
         new LoginForm(loginService, debtService, mainMenu).setVisible(true);
+    }
+
+    private static void showUnexpectedError(Throwable error) {
+        error.printStackTrace();
+        JOptionPane.showMessageDialog(null, "Terjadi kesalahan: " + error.getMessage(),
+                "Kesalahan", JOptionPane.ERROR_MESSAGE);
     }
 
     private static void useLargeFont(int size) {

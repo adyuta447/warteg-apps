@@ -1,6 +1,8 @@
 package com.warteg.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
-public record WeeklyReport(LocalDate startDate, LocalDate endDate, double totalIncome, double totalExpense, double balance, double totalUnpaidDebt) {
+/** Bagian: Dinda Aulia */
+public record WeeklyReport(LocalDate startDate, LocalDate endDate, double totalIncome, double totalExpense, double balance, double totalUnpaidDebt, List<Transaction> transactions) {
 }

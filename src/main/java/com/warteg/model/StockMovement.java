@@ -2,8 +2,8 @@ package com.warteg.model;
 
 import java.time.LocalDate;
 /** Bagian: Jan Agra Adyuta Harnowo */
-public class StockMovement {
 
+public class StockMovement {
     private int id;
     private final Item item;
     private final Transaction transaction;
@@ -41,7 +41,7 @@ public class StockMovement {
     public LocalDate getDate() {
         return date;
     }
-
+    
     public MovementType getType() {
         return type;
     }

@@ -26,7 +26,7 @@ public final class DatabaseConnection {
             id_transaksi INTEGER PRIMARY KEY AUTOINCREMENT,
             id_pengguna  INTEGER NOT NULL REFERENCES pengguna (id_pengguna),
             tanggal      TEXT NOT NULL,
-            jenis        TEXT NOT NULL CHECK (jenis IN ('Pemasukkan', 'PENGELUARAN')),
+            jenis        TEXT NOT NULL CHECK (jenis IN ('Pemasukkan', 'Pengeluaran')),
             nominal      REAL NOT NULL CHECK (nominal > 0),
             kategori     TEXT,
             keterangan   TEXT

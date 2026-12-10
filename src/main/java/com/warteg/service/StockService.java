@@ -13,6 +13,7 @@ import com.warteg.model.MovementType;
 import com.warteg.model.StockMovement;
 import com.warteg.model.Transaction;
 
+
 // Yuta
 /** Bagian: Jan Agra Adyuta Harnowo */
 public class StockService {
@@ -27,8 +28,7 @@ public class StockService {
         this.transactionService = transactionService;
     }
 
-    public Item manageStock(String itemName, MovementType type, int quantity, double purchasePrice,
-                            String unit, int minStock) {
+    public Item manageStock(String itemName, MovementType type, int quantity, double purchasePrice, String unit, int minStock) {
         if (quantity <= 0) {
             throw new AppException("Jumlah tidak valid");
         }
@@ -47,6 +47,7 @@ public class StockService {
             throw new AppException("Pencatatan stok gagal, tidak ada data yang berubah", e);
         }
     }
+
 
     public List<Item> getItems() {
         try {
@@ -71,7 +72,7 @@ public class StockService {
             throw new AppException("Barang sudah terdaftar");
         }
         return itemDao.save(new Item(0, name.trim(), unit.trim(), 0, minStock));
-    }
+}
 
     private Item recordMovement(int itemId, MovementType type, int quantity, double purchasePrice) throws SQLException {
         Item item = itemDao.findById(itemId).orElseThrow(() -> new AppException("Barang tidak ditemukan"));
@@ -108,3 +109,5 @@ public class StockService {
         }
     }
 }
+
+

@@ -5,9 +5,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.function.Supplier;
 
 import javax.swing.BorderFactory;
@@ -31,8 +28,6 @@ import com.warteg.util.Rupiah;
 /** Bagian: Rizky Awaliyah Marroh */
 public class MainMenu extends JFrame {
 
-    private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("id-ID"));
     private static final Color SIDEBAR = new Color(0x292524);
 
     private final DebtService debtService;
@@ -104,7 +99,7 @@ public class MainMenu extends JFrame {
         content.add(tables, BorderLayout.CENTER);
 
         JPanel dashboard = new JPanel(new BorderLayout());
-        dashboard.add(FormUtils.header("Dashboard", LocalDate.now().format(DATE_FORMAT)), BorderLayout.NORTH);
+        dashboard.add(FormUtils.header("Dashboard", "Ringkasan usaha 7 hari terakhir"), BorderLayout.NORTH);
         dashboard.add(content, BorderLayout.CENTER);
         return dashboard;
     }

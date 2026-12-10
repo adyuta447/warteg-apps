@@ -1,5 +1,12 @@
 package com.warteg.service;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.List;
+
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Font;
@@ -13,11 +20,6 @@ import com.warteg.model.Income;
 import com.warteg.model.Transaction;
 import com.warteg.model.WeeklyReport;
 import com.warteg.util.Rupiah;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.sql.SQLException;
-import java.time.LocalDate;
 
 /** Bagian: Dinda Aulia */
 public class ReportService {
@@ -37,7 +39,8 @@ public class ReportService {
             double totalIncome = 0;
             double totalExpense = 0;
             double balance = 0;
-            for (Transaction transaction : transactionDao.findBetween(start, end)) {
+            List<Transaction> transactions = transactionDao.findBetween(start, end);
+            for (Transaction transaction : transactions) {
                 balance += transaction.cashEffect();
                 if (transaction instanceof Income) {
                     totalIncome += transaction.getAmount();
@@ -45,7 +48,8 @@ public class ReportService {
                     totalExpense += transaction.getAmount();
                 }
             }
-            return new WeeklyReport(start, end, totalIncome, totalExpense, balance, debtDao.totalRemainingAll());
+            return new WeeklyReport(start, end, totalIncome, totalExpense, balance, debtDao.totalRemainingAll(),
+                    transactions);
         } catch (SQLException e) {
             throw new AppException("Gagal membuat laporan", e);
         }
@@ -59,6 +63,7 @@ public class ReportService {
             try {
                 document.add(new Paragraph("Laporan Mingguan Warteg", new Font(Font.HELVETICA, 18, Font.BOLD)));
                 document.add(new Paragraph("Periode: " + report.startDate() + " s.d. " + report.endDate()));
+                document.add(new Paragraph("Tanggal cetak: " + LocalDate.now()));
                 document.add(new Paragraph(" "));
 
                 PdfPTable table = new PdfPTable(2);
@@ -67,12 +72,32 @@ public class ReportService {
                 addRow(table, "Selisih", Rupiah.format(report.balance()));
                 addRow(table, "Total Utang Belum Lunas", Rupiah.format(report.totalUnpaidDebt()));
                 document.add(table);
+
+                document.add(new Paragraph(" "));
+                document.add(new Paragraph("Detail Transaksi", new Font(Font.HELVETICA, 14, Font.BOLD)));
+                document.add(new Paragraph(" "));
+                document.add(detailTable(report.transactions()));
             } finally {
                 document.close();
             }
         } catch (IOException | DocumentException e) {
             throw new AppException("Ekspor PDF gagal: " + e.getMessage(), e);
         }
+    }
+
+    private PdfPTable detailTable(List<Transaction> transactions) {
+        PdfPTable table = new PdfPTable(5);
+        for (String header : new String[] {"Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal"}) {
+            table.addCell(header);
+        }
+        for (Transaction transaction : transactions) {
+            table.addCell(transaction.getDate().toString());
+            table.addCell(transaction.getType());
+            table.addCell(transaction.getCategory());
+            table.addCell(transaction.getNote());
+            table.addCell(Rupiah.format(transaction.getAmount()));
+        }
+        return table;
     }
 
     private void addRow(PdfPTable table, String label, String value) {

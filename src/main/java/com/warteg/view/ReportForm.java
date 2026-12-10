@@ -12,6 +12,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.table.DefaultTableModel;
 
 /** Bagian: Rizky Awaliyah Marroh */
 public class ReportForm extends JDialog {
@@ -25,7 +26,7 @@ public class ReportForm extends JDialog {
         this.report = reportService.createWeeklyReport();
 
         JPanel cards = new JPanel(new GridLayout(2, 2, 12, 12));
-        cards.setBorder(BorderFactory.createEmptyBorder(20, 20, 8, 20));
+        cards.setBorder(BorderFactory.createEmptyBorder(20, 20, 16, 20));
         cards.add(FormUtils.statCard("Total Pemasukan", new JLabel(Rupiah.format(report.totalIncome()))));
         cards.add(FormUtils.statCard("Total Pengeluaran", new JLabel(Rupiah.format(report.totalExpense()))));
         cards.add(FormUtils.statCard("Selisih", new JLabel(Rupiah.format(report.balance()))));
@@ -33,7 +34,14 @@ public class ReportForm extends JDialog {
 
         add(FormUtils.header("Laporan Mingguan", "Periode " + report.startDate() + " s.d. " + report.endDate()),
                 BorderLayout.NORTH);
-        add(cards, BorderLayout.CENTER);
+        DefaultTableModel detailTable = FormUtils.transactionTableModel();
+        FormUtils.fillTransactions(detailTable, report.transactions());
+
+        JPanel content = new JPanel(new BorderLayout());
+        content.add(cards, BorderLayout.NORTH);
+        content.add(FormUtils.titledTable("Detail Transaksi", detailTable), BorderLayout.CENTER);
+
+        add(content, BorderLayout.CENTER);
         add(FormUtils.buttonBar(
                 FormUtils.button(this, "Kembali", this::dispose),
                 FormUtils.primaryButton(this, "Ekspor PDF", this::exportPdf)), BorderLayout.SOUTH);

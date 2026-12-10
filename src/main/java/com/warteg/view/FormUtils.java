@@ -1,7 +1,9 @@
 package com.warteg.view;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -9,7 +11,10 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -18,17 +23,22 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import com.warteg.exception.AppException;
+import com.warteg.model.Transaction;
+import com.warteg.util.Rupiah;
 
 /** Bagian: Rizky Awaliyah Marroh */
 final class FormUtils {
 
     static final Color ACCENT = new Color(0xC2410C);
+    static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.forLanguageTag("id-ID"));
     private static final Color CARD_BORDER = new Color(0xE7E5E4);
 
     private FormUtils() {
@@ -61,11 +71,19 @@ final class FormUtils {
         JLabel subtitleLabel = new JLabel(subtitle);
         subtitleLabel.setForeground(new Color(0xFFEDD5));
 
-        JPanel panel = new JPanel(new GridLayout(0, 1, 0, 2));
+        JLabel dateLabel = new JLabel(LocalDate.now().format(DATE_FORMAT));
+        dateLabel.setForeground(Color.WHITE);
+
+        JPanel titles = new JPanel(new GridLayout(0, 1, 0, 2));
+        titles.setOpaque(false);
+        titles.add(titleLabel);
+        titles.add(subtitleLabel);
+
+        JPanel panel = new JPanel(new BorderLayout(24, 0));
         panel.setBackground(ACCENT);
         panel.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
-        panel.add(titleLabel);
-        panel.add(subtitleLabel);
+        panel.add(titles, BorderLayout.CENTER);
+        panel.add(dateLabel, BorderLayout.EAST);
         return panel;
     }
 
@@ -119,6 +137,28 @@ final class FormUtils {
 
     static DefaultTableModel tableModel(String... columns) {
         return new DefaultTableModel(columns, 0);
+    }
+
+    static DefaultTableModel transactionTableModel() {
+        return tableModel("Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal");
+    }
+
+    static void fillTransactions(DefaultTableModel model, List<Transaction> transactions) {
+        model.setRowCount(0);
+        for (Transaction transaction : transactions) {
+            model.addRow(new Object[] {
+                transaction.getDate(), transaction.getType(), transaction.getCategory(),
+                transaction.getNote(), Rupiah.format(transaction.getAmount())
+            });
+        }
+    }
+
+    static JScrollPane titledTable(String title, DefaultTableModel model) {
+        JScrollPane pane = new JScrollPane(readOnlyTable(model));
+        pane.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(0, 20, 20, 20), BorderFactory.createTitledBorder(title)));
+        pane.setPreferredSize(new Dimension(900, 260));
+        return pane;
     }
 
     static JTable readOnlyTable(DefaultTableModel model) {
